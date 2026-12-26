@@ -1,0 +1,61 @@
+# TeknoCeri - TEKNOFEST Uluslararasi IHA (Sabit Kanat) Yapilandirma Dosyasi
+
+camera:
+  source: "auto"          # "auto" (Picamera2 -> OpenCV), "opencv", "synthetic" veya video dosya yolu
+  device_index: 0
+  width: 640
+  height: 480
+  fps: 30
+  record_enabled: false
+  record_dir: "recordings"
+
+detector:
+  mode: "hsv"             # "hsv" (klasik, hizli) veya "yolo" (Raspberry Pi AI / NCNN)
+  min_area: 500
+  min_aspect_ratio: 0.4   # Ince uzun gurultuleri elemek icin (w/h)
+  max_aspect_ratio: 2.5
+  morph_kernel: 5
+
+  # TEKNOFEST Uluslararasi IHA Gorev 2 hedef renkleri (HSV: H 0-180, S 0-255, V 0-255)
+  hsv:
+    red:
+      # Kirmizi (2x2 m hedef -> Mavi yuk birakilir)
+      lower1: [0, 120, 70]
+      upper1: [10, 255, 255]
+      lower2: [170, 120, 70]
+      upper2: [180, 255, 255]
+    blue:
+      # Mavi (4x4 m hedef -> Kirmizi yuk birakilir)
+      lower: [100, 120, 70]
+      upper: [135, 255, 255]
+
+  # Raspberry Pi AI (YOLO-NCNN) ayarlari
+  yolo:
+    model_path: "models/best_ncnn_model"   # veya "models/yolo11n.pt"
+    imgsz: 320                             # Pi 4: 320, Pi 5: 320-640
+    conf_threshold: 0.45
+    class_map:
+      red_target: "red"
+      blue_target: "blue"
+
+streamer:
+  mjpeg:
+    enabled: true
+    host: "0.0.0.0"
+    port: 8080
+    jpeg_quality: 75
+  udp_h264:
+    enabled: false          # FFmpeg kuruluysa true yapilabilir (QGC / Mission Planner HUD)
+    target_host: "127.0.0.1"
+    target_port: 5600
+    bitrate: "1500k"
+
+# Faz 2 ve Faz 3 icin hazir yer tutucular (Cube Orange / ArduPlane)
+mavlink:
+  connection: "udp:127.0.0.1:14550"        # RPi uzerinde: "/dev/serial0"
+  baudrate: 921600
+  servos:
+    red_payload_channel: 9                 # Mavi hedefe birakilacak kirmizi yuk
+    blue_payload_channel: 10               # Kirmizi hedefe birakilacak mavi yuk
+    pwm_locked: 1100
+    pwm_release: 1900
